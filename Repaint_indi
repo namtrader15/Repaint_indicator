@@ -1,0 +1,27 @@
+//@version=6
+indicator("Pivots → Buy/Sell (dễ hiểu)", shorttitle="Namtrader15 Buy Sell EZ",
+     overlay=true, max_labels_count=500)
+
+// ===== Cài đặt đơn giản (chỉ 2 thông số) =====
+leftLen  = input.int(10, "Số nến TRÁI (Left)",  minval=1)
+rightLen = input.int(10, "Số nến PHẢI (Right)", minval=1)
+
+// Màu (có thể đổi cho dễ nhìn)
+buyColor  = input.color(color.new(color.teal, 0), "Màu BUY")
+sellColor = input.color(color.new(color.red,  0), "Màu SELL")
+
+// ===== Tìm pivot đã xác nhận =====
+ph = ta.pivothigh(leftLen, rightLen)   // Đỉnh
+pl = ta.pivotlow(leftLen, rightLen)    // Đáy
+
+// ===== Vẽ tín hiệu (thay vì vẽ giá pivot) =====
+// Lưu ý: offset = -rightLen để gắn tín hiệu đúng vào thanh pivot
+plotshape(not na(ph), title="SELL (Reversal)", style=shape.labeldown, location=location.abovebar,
+          text="SELL", color=sellColor, textcolor=color.white, offset=-rightLen)
+
+plotshape(not na(pl), title="BUY (Reversal)",  style=shape.labelup,   location=location.belowbar,
+          text="BUY",  color=buyColor,  textcolor=color.white, offset=-rightLen)
+
+// ===== Alerts (chuẩn bị cho thông báo) =====
+alertcondition(not na(pl), "BUY (Reversal)",  "Pivot Low xác nhận → BUY")
+alertcondition(not na(ph), "SELL (Reversal)", "Pivot High xác nhận → SELL")
